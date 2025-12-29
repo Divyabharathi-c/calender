@@ -1,0 +1,514 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>2026 Calendar | E4 Energy Solutions</title>
+
+<style>
+/* ===== GLOBAL ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)),
+    url("images/ChatGPT Image Dec 16, 2025, 02_52_13 PM.png");
+  background-size: cover;
+  background-attachment: fixed;
+  color: #fff;
+}
+
+/* ===== HEADER ===== */
+header {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+header h1 {
+  font-size: 3rem;
+}
+
+header h3 {
+  color: rgb(75,128,0);
+}
+
+/* ===== CALENDAR GRID ===== */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  padding: 30px;
+}
+
+/* ===== FLIP CARD ===== */
+.month {
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.month-inner {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease;
+}
+
+.month.flip .month-inner {
+  transform: rotateY(180deg);
+}
+
+.month-front,
+.month-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+}
+
+/* ===== FRONT ===== */
+.month-front {
+  background: rgba(76, 245, 146, 0.15);
+  backdrop-filter: blur(14px);
+}
+
+.month-front h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+/* ===== DAYS GRID ===== */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.day-name {
+  font-weight: bold;
+  opacity: 0.85;
+}
+
+.day {
+  padding: 8px 0;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.day:hover {
+  background: rgba(38, 236, 81, 0.25);
+  transform: scale(1.15);
+}
+
+.sunday {
+  color: #ff9a9a;
+  font-weight: bold;
+}
+
+/* ===== BACK ===== */
+.month-back {
+  background: rgba(0,0,0,.7);
+  transform: rotateY(180deg);
+  overflow-y: auto;
+}
+
+.month-back h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.holidays li {
+  margin: 10px 0;
+  color: #ffd27d;
+  font-size: 15px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 25px;
+  opacity: 0.7;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📅 Calendar 2026</h1>
+  <h3>E4 Energy Solutions</h3>
+</header>
+
+<div class="calendar" id="calendar"></div>
+
+<footer>
+  © 2026 E4 Energy Solutions
+</footer>
+
+<script>
+const year = 2026;
+
+const months = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+/* ===== GOVT HOLIDAYS INDIA 2026 (SAMPLE) ===== */
+const govtHolidays = {
+  January: ["1 Jan – New Year", "26 Jan – Republic Day"],
+  February: [],
+  March: ["8 Mar – Holi"],
+  April: ["14 Apr – Tamil New Year"],
+  May: ["1 May – Labour Day"],
+  June: [],
+  July: [],
+  August: ["15 Aug – Independence Day"],
+  September: [],
+  October: ["2 Oct – Gandhi Jayanthi", "24 Oct – Dussehra"],
+  November: ["14 Nov – Diwali"],
+  December: ["25 Dec – Christmas"]
+};
+
+const calendar = document.getElementById("calendar");
+
+months.forEach((month, mIndex) => {
+
+  const monthDiv = document.createElement("div");
+  monthDiv.className = "month";
+
+  const inner = document.createElement("div");
+  inner.className = "month-inner";
+
+  /* ===== FRONT ===== */
+  const front = document.createElement("div");
+  front.className = "month-front";
+  front.innerHTML = `<h2>${month}</h2>`;
+
+  const daysDiv = document.createElement("div");
+  daysDiv.className = "days";
+
+  days.forEach(d => {
+    const dn = document.createElement("div");
+    dn.className = "day-name";
+    dn.textContent = d;
+    daysDiv.appendChild(dn);
+  });
+
+  const firstDay = new Date(year, mIndex, 1).getDay();
+  const totalDays = new Date(year, mIndex + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    daysDiv.appendChild(document.createElement("div"));
+  }
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dayDiv = document.createElement("div");
+    dayDiv.className = "day";
+    dayDiv.textContent = d;
+
+    if (new Date(year, mIndex, d).getDay() === 0) {
+      dayDiv.classList.add("sunday");
+    }
+
+    daysDiv.appendChild(dayDiv);
+  }
+
+  front.appendChild(daysDiv);
+
+  /* ===== BACK ===== */
+  const back = document.createElement("div");
+  back.className = "month-back";
+  back.innerHTML = `<h2>${month} Holidays</h2>`;
+
+  const ul = document.createElement("ul");
+  ul.className = "holidays";
+
+  (govtHolidays[month].length ? govtHolidays[month] : ["No Government Holidays"])
+    .forEach(h => {
+      const li = document.createElement("li");
+      li.textContent = h;
+      ul.appendChild(li);
+    });
+
+  back.appendChild(ul);
+
+  /* ===== ASSEMBLE ===== */
+  inner.appendChild(front);
+  inner.appendChild(back);
+  monthDiv.appendChild(inner);
+
+  monthDiv.addEventListener("click", () => {
+    monthDiv.classList.toggle("flip");
+  });
+
+  calendar.appendChild(monthDiv);
+});
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>2026 Calendar | E4 Energy Solutions</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:"Segoe UI",sans-serif;
+  min-height:100vh;
+  background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),
+  url("images/ChatGPT Image Dec 16, 2025, 02_52_13 PM.png");
+  background-size:cover;
+  background-attachment:fixed;
+  color:#fff;
+}
+
+header{text-align:center;padding:40px 20px}
+header h1{font-size:3rem}
+header h3{color:rgb(75,128,0)}
+
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:25px;
+  padding:30px;
+}
+
+.month{perspective:1200px;cursor:pointer}
+
+.month-inner{
+  position:relative;
+  width:100%;
+  min-height:380px;
+  transform-style:preserve-3d;
+  transition:transform .8s ease;
+}
+
+.month.flip .month-inner{transform:rotateY(180deg)}
+
+.month-front,.month-back{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 15px 35px rgba(0,0,0,.5);
+}
+
+.month-front{
+  background:rgba(76,245,146,.15);
+  backdrop-filter:blur(14px);
+}
+
+.month-front h2{text-align:center;margin-bottom:15px}
+
+.days{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  text-align:center;
+}
+
+.day-name{font-weight:bold;opacity:.85}
+
+.day{
+  padding:8px 0;
+  border-radius:8px;
+  transition:.3s;
+}
+
+.day:hover{
+  background:rgba(38,236,81,.25);
+  transform:scale(1.15);
+}
+
+.sunday{color:#fb5353;font-weight:bold}
+
+.month-back{
+  background:rgba(63, 66, 63, 0.7);
+  transform:rotateY(180deg);
+  overflow-y:auto;
+}
+
+.month-back h2{text-align:center}
+
+.holidays li{
+  margin:8px 0;
+  font-size:15px;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  opacity:.7;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📅 Calendar 2026</h1>
+  <h2>E4 Energy Solutions</h2>
+</header>
+
+<div class="calendar" id="calendar"></div>
+
+<footer>© 2026 E4 Energy Solutions</footer>
+
+<script>
+const year=2026;
+
+const months=["January","February","March","April","May","June",
+"July","August","September","October","November","December"];
+
+const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+/* ===== HOLIDAYS ===== */
+const govtHolidays={
+  January:["1st Jan(Thu) - New Year","14th Jan(Wed) - Pongal", "15th Jan(Thu)- Makara Sankranti","16th Jan(Fri)- Uzhavar Thirunal","26th Jan(Mon) - Republic Day"],
+  February:[],
+  March:["19th Mar(Thu) - Ugadi"],
+  April:["14th Apr(Tue) - Tamil New Year"],
+  May:["1st May(Fri) - Labour Day"],
+  June:[],
+  July:[],
+  August:["15th Aug(Sat) - Independence Day"],
+  September:["14th Sep(Mon) - Ganesh Chaturthi"],
+  October:["2nd Oct(Fri) - Gandhi Jayanthi","20th Oct(Tue) - Ayudha Pooja","21st Oct(Wed) - Vijayadashami"],
+  November:["9th Nov(Mon) - Deepavali"],
+  December:["25th Dec(Tue) - Christmas"]
+};
+
+/* ===== EMPLOYEE BIRTHDAYS ===== */
+const birthdays={
+  January:["29th Jan(Thu) - Chittarasan M"],
+  February:[],
+  March:["13th Mar(Fri) - S Dinesh","30th Mar(Mon) - Divyabharathi C"],
+  April:[],
+  May:["22nd May(Fri) - P Suresh"],
+  June:["28th Jun(Sun) - Prakash Kandasamy","30th Jun(Tue) - Rahul S P"],
+  July:["11th Jul(Sat) - Karthikeyan","24th Jul(Fri) - K C Mahalakshmi"],
+  August:["14th Aug(Fri) - Partiban T G"],
+  September:["24th Sep(Thu) - Arpitha C"],
+  October:["16th Oct(Fri) - Venkatesan R"],
+  November:["13th Nov(Fri) - Jyothi","22nd Nov(Sun) - Satheesh","28th Nov(Sat) - P Madhusudhan"],
+  December:["12th Dec(Sat) - Anbarasi"]
+};
+
+const calendar=document.getElementById("calendar");
+
+months.forEach((month,mIndex)=>{
+
+  const monthDiv=document.createElement("div");
+  monthDiv.className="month";
+
+  const inner=document.createElement("div");
+  inner.className="month-inner";
+
+  /* ===== FRONT ===== */
+  const front=document.createElement("div");
+  front.className="month-front";
+  front.innerHTML=`<h2>${month}</h2>`;
+
+  const daysDiv=document.createElement("div");
+  daysDiv.className="days";
+
+  days.forEach(d=>{
+    const dn=document.createElement("div");
+    dn.className="day-name";
+    dn.textContent=d;
+    daysDiv.appendChild(dn);
+  });
+
+  const firstDay=new Date(year,mIndex,1).getDay();
+  const totalDays=new Date(year,mIndex+1,0).getDate();
+
+  for(let i=0;i<firstDay;i++)daysDiv.appendChild(document.createElement("div"));
+
+  for(let d=1;d<=totalDays;d++){
+    const dayDiv=document.createElement("div");
+    dayDiv.className="day";
+    dayDiv.textContent=d;
+    if(new Date(year,mIndex,d).getDay()===0)dayDiv.classList.add("sunday");
+    daysDiv.appendChild(dayDiv);
+  }
+
+  front.appendChild(daysDiv);
+
+  /* ===== BACK ===== */
+  const back=document.createElement("div");
+  back.className="month-back";
+  back.innerHTML=`<h2>${month}</h2>
+  <h3 style="margin-top:10px;color:#ffd27d">🎉 Holidays</h3>`;
+
+  const ul=document.createElement("ul");
+  ul.className="holidays";
+
+  (govtHolidays[month].length?govtHolidays[month]:["No Holidays"])
+  .forEach(h=>{
+    const li=document.createElement("li");
+    li.style.color="#ffd27d";
+    li.textContent=h;
+    ul.appendChild(li);
+  });
+
+  back.appendChild(ul);
+
+  const bTitle=document.createElement("h3");
+  bTitle.textContent="🎂 Birthdays";
+  bTitle.style.marginTop="15px";
+  bTitle.style.color="#7dffb3";
+  back.appendChild(bTitle);
+
+  const bUl=document.createElement("ul");
+  bUl.className="holidays";
+
+  (birthdays[month].length?birthdays[month]:["No Birthdays"])
+  .forEach(b=>{
+    const li=document.createElement("li");
+    li.style.color="#aaffd4";
+    li.textContent=b;
+    bUl.appendChild(li);
+  });
+
+  back.appendChild(bUl);
+
+  inner.appendChild(front);
+  inner.appendChild(back);
+  monthDiv.appendChild(inner);
+
+  monthDiv.addEventListener("click",()=>monthDiv.classList.toggle("flip"));
+  calendar.appendChild(monthDiv);
+});
+</script>
+
+</body>
+</html> 
+
+
+
+
+
